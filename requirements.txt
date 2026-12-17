@@ -1,0 +1,11 @@
+# 核心运行时
+openai>=1.0.0
+chromadb>=0.4.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pydantic>=2.0.0
+
+# 说明：
+# - embedding 默认走本地 vLLM 的 /v1/embeddings；如需纯本地推理无网络，
+#   可安装 sentence-transformers 并改用 bge-m3（见 README「可选：离线 embedding」）
+# - 本仓库不含模型权重，需自行准备 Qwen3.5-9B（或任意 OpenAI 兼容服务）
