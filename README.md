@@ -18,6 +18,23 @@
 
 ## 架构
 
+数据流一张图看完（下面每个环节都能单独跑）：
+
+```mermaid
+flowchart LR
+    A["飞行日志<br/>ArduPilot DataFlash"] --> B["解析<br/>03_parse_log.py"]
+    B --> C["结构化摘要<br/>事件 · 姿态统计"]
+    C --> D["混合检索<br/>01_ingest_retrieve.py"]
+    D --> E["语料库<br/>无人机法规 + 历史巡检案例"]
+    E --> F["生成<br/>04_report.py · server.py"]
+    F --> G["巡检报告<br/>Markdown"]
+    G --> H["人工复核签发"]
+```
+
+这是整条链路：飞完之后日志进来，一份有法规对照的报告出去。
+
+### 目录与部署
+
 ```
 Windows（应用与展示层）
 ├── server.py               FastAPI 服务 @17890
