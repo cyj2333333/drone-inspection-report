@@ -16,6 +16,15 @@
 >
 > "依据《无人驾驶航空器飞行管理暂行条例》第三十一条，本次飞行若属于微型、轻型或小型无人机在适飞空域内作业，无需提出飞行活动申请 [10]。"
 
+![巡检报告成品（docs/sample_report.md 渲染）](docs/report.png)
+
+## 检索过程
+
+12 条上下文片段进入提示词：**法规 7 条 + 历史案例 5 条**，每条都带来源文件和距离分数。
+检索按 `regulations` / `cases` 分流各查各的——不这么分，MiniLM 的跨语域评分会让案例文体压过法条。
+
+![检索过程（04_report.py · build_context）](docs/retrieval.png)
+
 ## 架构
 
 数据流一张图看完（下面每个环节都能单独跑）：
@@ -24,7 +33,7 @@
 flowchart LR
     A["飞行日志<br/>ArduPilot DataFlash"] --> B["解析<br/>03_parse_log.py"]
     B --> C["结构化摘要<br/>事件 · 姿态统计"]
-    C --> D["混合检索<br/>01_ingest_retrieve.py"]
+    C --> D["RAG 检索<br/>01_ingest_retrieve.py"]
     D --> E["语料库<br/>无人机法规 + 历史巡检案例"]
     E --> F["生成<br/>04_report.py · server.py"]
     F --> G["巡检报告<br/>Markdown"]
