@@ -72,7 +72,13 @@ Windows 侧通过 `localhost:17381`（OpenAI 兼容 API）调用 vLLM——vLLM 
 **前置**：Python 3.10+；一个 OpenAI 兼容的推理服务（二选一）
 
 - 方案 A（本项目验证环境）：WSL2 + vLLM + Qwen3.5-9B，`bash start_vllm_17381.sh`，等日志出现 `READY on 17381`
-- 方案 B（最省事）：任意 OpenAI 兼容端点（云端 API 或本地 Ollama/llama.cpp），把 `04_report.py` 里的 `base_url` 指过去即可
+- 方案 B（最省事）：任意 OpenAI 兼容端点（云端 API 或本地 Ollama/llama.cpp），设环境变量即可切换，无需改代码：
+
+```bash
+LLM_BASE_URL=http://localhost:8080/v1 LLM_MODEL=qwen2.5-7b-instruct python run_all.py
+```
+
+（配置见 `llm_config.py`；不设变量时默认指向方案 A 的 vLLM@17381）
 
 ```bash
 # 1. 依赖

@@ -1,8 +1,8 @@
-"""第 3 环 · 报告生成：飞行摘要 + 检索片段 → 本地 vLLM Qwen → 巡检报告 Markdown。
+"""第 3 环 · 报告生成：飞行摘要 + 检索片段 → 本地大模型 → 巡检报告 Markdown。
 
 输入：out/flight_summary.json + 01_ingest_retrieve.py 的检索
 输出：out/sample_report.md
-依赖：localhost:17381 上的 vLLM OpenAI 兼容服务（model=qwen3.5-9b）。
+依赖：任意 OpenAI 兼容服务，后端由 llm_config.py 决定（默认 localhost:17381 vLLM，model=qwen3.5-9b）。
 """
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ from datetime import datetime
 from pathlib import Path
 
 from openai import OpenAI
+
+from llm_config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, engine_name
 
 import importlib.util
 
@@ -30,9 +32,6 @@ corpus_query = _load_ingest().query
 OUT_DIR = Path(__file__).resolve().parent / "out"
 SUMMARY = OUT_DIR / "flight_summary.json"
 REPORT = OUT_DIR / "sample_report.md"
-
-BASE_URL = "http://localhost:17381/v1"
-MODEL = "qwen3.5-9b"
 
 REPORT_QUERIES = [
     "无人机 飞行 高度 限制 空域",
@@ -107,10 +106,10 @@ def main() -> None:
 
 现在输出报告正文。"""
 
-    client = OpenAI(base_url=BASE_URL, api_key="local")
-    print(f"[generate] calling {MODEL} @ {BASE_URL} ...")
+    client = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
+    print(f"[generate] calling {LLM_MODEL} @ {LLM_BASE_URL} ...")
     resp = client.chat.completions.create(
-        model=MODEL,
+        model=LLM_MODEL,
         messages=[{"role": "user", "content": prompt}],
         max_tokens=2000,
         temperature=0.3,
@@ -122,7 +121,7 @@ def main() -> None:
 
     header = (
         f"<!-- 自动生成：{datetime.now().isoformat(timespec='seconds')} | "
-        f"model={MODEL} | engine=vLLM@17381 -->\n\n"
+        f"model={LLM_MODEL} | engine={engine_name()} -->\n\n"
     )
     REPORT.write_text(header + answer + "\n", encoding="utf-8")
     print(f"OK -> {REPORT} ({len(answer)} chars)")

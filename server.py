@@ -1,14 +1,14 @@
 """飞行巡检报告服务：把已验证的四环链路暴露为 HTTP API。
 
 端点：
-  GET  /health                 服务与 vLLM 引擎状态
+  GET  /health                 服务与推理引擎状态
   POST /parse_log              上传 .log → 结构化飞行摘要 JSON（复用 03_parse_log）
   POST /report                 摘要 + 语料检索 → 流式（SSE）报告 Markdown
   GET  /                       展示页（static/index.html）
 
 启动（Windows 侧）：
   D:/LLM/venv_qwen35/Scripts/python.exe -m uvicorn server:app --port 17890
-前置：vLLM @17381（WSL: bash /mnt/d/LLM/pipeline/start_vllm_17381.sh）
+前置：推理后端由 llm_config.py 决定（默认 vLLM @17381，WSL: bash /mnt/d/LLM/pipeline/start_vllm_17381.sh）
 """
 from __future__ import annotations
 
@@ -21,10 +21,10 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 
+from llm_config import LLM_API_KEY, LLM_BASE_URL, LLM_MODEL, engine_name
+
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "out"
-VLLM_BASE = "http://localhost:17381/v1"
-VLLM_MODEL = "qwen3.5-9b"
 REPORT_QUERIES = [
     "无人机 飞行 高度 限制 空域",
     "巡检 报告 缺陷 处理 建议",
@@ -43,7 +43,7 @@ parse_mod = _load("parse_log", "03_parse_log.py")
 ingest_mod = _load("ingest_retrieve", "01_ingest_retrieve.py")
 
 app = FastAPI(title="UAV Inspection Report Pipeline")
-client = OpenAI(base_url=VLLM_BASE, api_key="local")
+client = OpenAI(base_url=LLM_BASE_URL, api_key=LLM_API_KEY)
 
 
 @app.get("/health")
@@ -52,10 +52,10 @@ def health() -> dict:
     detail = ""
     try:
         models = client.models.list()
-        engine_ok = any(m.id == VLLM_MODEL for m in models.data)
-        detail = "vllm ready" if engine_ok else "vllm up but model missing"
+        engine_ok = any(m.id == LLM_MODEL for m in models.data)
+        detail = f"{engine_name()} ready" if engine_ok else f"{engine_name()} up but model missing"
     except Exception as e:  # 引擎未起属于可恢复状态，健康检查不能 500
-        detail = f"vllm unreachable: {e.__class__.__name__}"
+        detail = f"engine unreachable: {e.__class__.__name__}"
     return {"status": "ok" if engine_ok else "degraded", "engine": detail}
 
 
@@ -130,7 +130,7 @@ async def report(flight: dict) -> StreamingResponse:
     def sse():
         try:
             stream = client.chat.completions.create(
-                model=VLLM_MODEL,
+                model=LLM_MODEL,
                 messages=[{"role": "user", "content": prompt}],
                 max_tokens=2000,
                 temperature=0.3,
