@@ -18,7 +18,7 @@ from pathlib import Path
 import chromadb
 from chromadb.utils import embedding_functions
 
-CORPUS = Path(__file__).resolve().parent.parent / "corpus"
+CORPUS = Path(__file__).resolve().parent / "corpus"
 DB_DIR = Path(__file__).resolve().parent / "out" / "chroma_db"
 COLLECTION = "lowalt_corpus"
 
