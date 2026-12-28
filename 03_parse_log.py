@@ -12,7 +12,7 @@ import statistics
 import sys
 from pathlib import Path
 
-CORPUS_LOGS = Path(__file__).resolve().parent.parent / "corpus" / "logs"
+CORPUS_LOGS = Path(__file__).resolve().parent / "corpus" / "logs"
 OUT_DIR = Path(__file__).resolve().parent / "out"
 
 EV_NAMES = {

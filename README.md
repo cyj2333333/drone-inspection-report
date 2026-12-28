@@ -25,6 +25,12 @@
 
 ![检索过程（04_report.py · build_context）](docs/retrieval.png)
 
+## 全链路演示
+
+`run_all.py` 一键跑通（生成样例日志 → 语料入库 62 chunks → 日志解析 → 检索 13 条 → 本地大模型生成报告）：
+
+![全链路演示](docs/demo.gif)
+
 ## 架构
 
 数据流一张图看完（下面每个环节都能单独跑）：

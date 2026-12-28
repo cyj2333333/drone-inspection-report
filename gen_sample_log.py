@@ -10,7 +10,7 @@ import math
 import random
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "corpus" / "logs" / "sitl_mission_001.log"
+OUT = Path(__file__).resolve().parent / "corpus" / "logs" / "sitl_mission_001.log"
 
 
 def main() -> None:
